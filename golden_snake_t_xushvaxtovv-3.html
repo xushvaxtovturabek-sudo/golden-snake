@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Golden Snake</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#d4af37;font-family:Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+.wrap{width:min(94vw,520px);text-align:center;position:relative}
+.watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+font-size:clamp(34px,10vw,76px);font-weight:800;letter-spacing:2px;color:#d4af37;
+opacity:.13;transform:rotate(-18deg);pointer-events:none;white-space:nowrap}
+h1{margin:0 0 6px;font-size:30px;letter-spacing:3px;text-shadow:0 0 12px #d4af37}
+.score{font-size:18px;margin-bottom:10px}
+#game{width:100%;aspect-ratio:1;border:2px solid #9b7b1f;border-radius:14px;background:#080808;
+box-shadow:0 0 24px rgba(212,175,55,.18);display:block}
+.controls{margin:14px auto 0;width:210px;display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}
+button{height:54px;border:1px solid #a98420;border-radius:12px;background:#111;color:#d4af37;
+font-size:23px;font-weight:bold;box-shadow:0 0 10px rgba(212,175,55,.12)}
+button:active{transform:scale(.94);background:#1b1b1b}
+.restart{margin-top:12px;width:210px;height:45px;font-size:16px}
+.help{font-size:12px;opacity:.65;margin-top:9px}
+</style>
+</head>
+<body>
+<div class="watermark">t.xushvaxtovv_</div>
+<div class="wrap">
+<h1>GOLDEN SNAKE</h1>
+<div class="score">SCORE: <span id="score">0</span></div><div style="font-size:14px;letter-spacing:2px;margin-bottom:8px;color:#d4af37;text-shadow:0 0 8px rgba(212,175,55,.45)">t.xushvaxtovv_</div>
+<canvas id="game" width="420" height="420"></canvas>
+<div class="controls">
+<div></div><button data-dir="up">▲</button><div></div>
+<button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+</div>
+<button class="restart" id="restart">RESTART</button>
+<div class="help">Klaviaturada ← ↑ ↓ → tugmalari ham ishlaydi</div>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score');
+const N=21, cell=c.width/N;
+let snake,food,dir,nextDir,score,timer,over;
+function reset(){
+ snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}]; dir={x:1,y:0}; nextDir=dir;
+ score=0; over=false; scoreEl.textContent=score; placeFood();
+ clearInterval(timer); timer=setInterval(tick,180); draw();
+}
+function placeFood(){
+ do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+ while(snake.some(p=>p.x===food.x&&p.y===food.y));
+}
+function setDir(x,y){
+ if(x===-dir.x&&y===-dir.y)return;
+ nextDir={x,y};
+}
+function tick(){
+ if(over)return;
+ dir=nextDir;
+ const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(head.x<0||head.x>=N||head.y<0||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)){
+   over=true; clearInterval(timer); draw(); return;
+ }
+ snake.unshift(head);
+ if(head.x===food.x&&head.y===food.y){score++;scoreEl.textContent=score;placeFood()}
+ else snake.pop();
+ draw();
+}
+function draw(){
+ ctx.fillStyle='#080808';ctx.fillRect(0,0,c.width,c.height);
+ ctx.strokeStyle='rgba(212,175,55,.045)';ctx.lineWidth=1;
+ for(let i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,c.height);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(c.width,i*cell);ctx.stroke()}
+ // food
+ ctx.fillStyle='#f4d35e';ctx.shadowColor='#d4af37';ctx.shadowBlur=14;
+ ctx.beginPath();ctx.arc(food.x*cell+cell/2,food.y*cell+cell/2,cell*.31,0,Math.PI*2);ctx.fill();
+ // snake
+ snake.forEach((p,i)=>{
+   ctx.fillStyle=i===0?'#ffe58a':'#d4af37';ctx.shadowColor='#d4af37';ctx.shadowBlur=i===0?12:5;
+   const pad=2;ctx.fillRect(p.x*cell+pad,p.y*cell+pad,cell-pad*2,cell-pad*2);
+ });
+ ctx.shadowBlur=0;
+ if(over){
+   ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(0,0,c.width,c.height);
+   ctx.fillStyle='#d4af37';ctx.textAlign='center';
+   ctx.font='bold 34px Arial';ctx.fillText('GAME OVER',c.width/2,c.height/2-10);
+   ctx.font='18px Arial';ctx.fillText('RESTART tugmasini bosing',c.width/2,c.height/2+25);
+ }
+}
+document.addEventListener('keydown',e=>{
+ const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+ if(m[e.key]){e.preventDefault();setDir(...m[e.key])}
+});
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerdown',()=>{
+ const m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};setDir(...m[b.dataset.dir]);
+}));
+document.getElementById('restart').addEventListener('click',reset);
+reset();
+</script>
+</body>
+</html>
